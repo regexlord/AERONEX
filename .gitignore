@@ -1,0 +1,39 @@
+# Local runtime and personal data
+.env
+.env.*
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.pfx
+*.p12
+*.log
+*.bak
+*.backup
+*.zip
+*.7z
+*.exe
+*.dll
+# Virtual environments, caches and build output
+.venv/
+.venv_next/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+AERONEX_RELEASE_CANDIDATES/
+AERONEX_Private_Backups/
+AERONEX_*_VERIFICATION_*.json
+AERONEX_*_Output.txt
+# Pending third-party redistribution review
+/backend/s1000d/schemas/
+/assets/
+/AERONEX.KIZILELMA.TOP.ico
+
+/tests/fixtures/s1000d/official_bike_dm.xml

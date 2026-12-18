@@ -1,0 +1,131 @@
+.ax-v5-management {
+    color: #e4edf8;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid rgba(120,170,220,.20);
+    border-radius: 12px;
+    background: rgba(12,26,43,.90);
+}
+
+.ax-v5-content {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 16px;
+}
+
+.ax-v5-content[hidden],
+.ax-v5-management [hidden] {
+    display: none !important;
+}
+
+.ax-v5-card {
+    min-width: 0;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(120,170,220,.18);
+    background: rgba(24,44,65,.82);
+}
+
+.ax-v5-card:last-child {
+    grid-column: 1 / -1;
+}
+
+.ax-v5-field {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0;
+    font-size: 13px;
+}
+
+.ax-v5-management input,
+.ax-v5-management select,
+.ax-v5-management textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 9px;
+    color: #edf5ff;
+    background: #102238;
+    border: 1px solid #35516d;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.ax-v5-management textarea {
+    min-height: 64px;
+    resize: vertical;
+}
+
+.ax-v5-management button {
+    padding: 8px 12px;
+    margin: 4px;
+    border: 1px solid #426b94;
+    border-radius: 6px;
+    color: #edf5ff;
+    background: #1b4267;
+    cursor: pointer;
+}
+
+.ax-v5-management button:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+.ax-v5-management :focus-visible {
+    outline: 2px solid #81bfff;
+    outline-offset: 2px;
+}
+
+.ax-v5-notice {
+    min-height: 20px;
+    color: #a8c9e8;
+}
+
+.ax-v5-history {
+    overflow: auto;
+    max-height: 540px;
+}
+
+.ax-v5-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.ax-v5-table th,
+.ax-v5-table td {
+    padding: 9px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid #30465e;
+    overflow-wrap: anywhere;
+    min-width: 80px;
+    max-width: 300px;
+}
+
+.ax-v5-table th {
+    position: sticky;
+    top: 0;
+    background: #172f48;
+}
+
+@media (max-width: 900px) {
+    .ax-v5-content {
+        grid-template-columns: minmax(0,1fr);
+    }
+}
+
+/* D.D.4.C - preserve protected and conditional visibility. */
+.ax-v5-management [hidden] {
+    display: none !important;
+}
+
+.ax-management-host-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ax-management-host-toolbar button[hidden] {
+    display: none !important;
+}

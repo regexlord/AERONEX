@@ -1,0 +1,167 @@
+{
+  "resources": {
+    "materials": [
+      "part_number",
+      "name",
+      "unit"
+    ],
+    "warehouses": [
+      "code",
+      "name"
+    ],
+    "components": [
+      "material_id",
+      "serial_number"
+    ],
+    "stock_movements": [
+      "material_id",
+      "warehouse_id",
+      "quantity_delta",
+      "reason"
+    ],
+    "component_installations": [
+      "component_id",
+      "configuration_id",
+      "event_type"
+    ],
+    "personnel": [
+      "employee_number",
+      "user_id",
+      "department_id",
+      "full_name",
+      "job_title"
+    ],
+    "leave_types": [
+      "code",
+      "name"
+    ],
+    "leave_requests": [
+      "personnel_id",
+      "leave_type_id",
+      "start_date",
+      "end_date",
+      "requested_minutes"
+    ],
+    "leave_ledger": [
+      "personnel_id",
+      "leave_type_id",
+      "minutes_delta",
+      "reason"
+    ]
+  },
+  "groups": {
+    "inventory": [
+      "materials",
+      "warehouses",
+      "components",
+      "stock_movements",
+      "component_installations"
+    ],
+    "workforce": [
+      "personnel",
+      "leave_types",
+      "leave_requests",
+      "leave_ledger"
+    ]
+  },
+  "fields": [
+    "code",
+    "component_id",
+    "configuration_id",
+    "department_id",
+    "employee_number",
+    "end_date",
+    "event_type",
+    "full_name",
+    "job_title",
+    "leave_type_id",
+    "material_id",
+    "minutes_delta",
+    "name",
+    "part_number",
+    "personnel_id",
+    "quantity_delta",
+    "reason",
+    "requested_minutes",
+    "serial_number",
+    "start_date",
+    "unit",
+    "user_id",
+    "warehouse_id"
+  ],
+  "allowed_role": "01",
+  "page_size": 100,
+  "approval_enabled": false,
+  "activation_enabled": false,
+  "related_record_selectors": {
+    "material_id": {
+      "resource": "materials",
+      "labels": [
+        "part_number",
+        "name"
+      ]
+    },
+    "warehouse_id": {
+      "resource": "warehouses",
+      "labels": [
+        "code",
+        "name"
+      ]
+    },
+    "component_id": {
+      "resource": "components",
+      "labels": [
+        "serial_number"
+      ]
+    },
+    "personnel_id": {
+      "resource": "personnel",
+      "labels": [
+        "employee_number",
+        "full_name"
+      ]
+    },
+    "leave_type_id": {
+      "resource": "leave_types",
+      "labels": [
+        "code",
+        "name"
+      ]
+    },
+    "user_id": {
+      "resource": "relation_users",
+      "labels": [
+        "name",
+        "full_name"
+      ]
+    },
+    "department_id": {
+      "resource": "relation_departments",
+      "labels": [
+        "name"
+      ]
+    },
+    "configuration_id": {
+      "resource": "relation_configurations",
+      "labels": [
+        "aircraft_key",
+        "version"
+      ]
+    }
+  },
+  "related_record_limit": 10000,
+  "external_relation_fields_pending": [],
+  "external_relation_runtime_verified": false,
+  "external_relation_access_role": "01",
+  "external_relation_page_size": 500,
+  "personnel_account_department_match": true,
+  "optional_user_relation_correction": {
+    "resource": "personnel",
+    "field": "user_id",
+    "nullable": true,
+    "empty_successful_list_blocks_submission": false,
+    "required_empty_list_blocks_submission": true,
+    "failed_relation_request_blocks_submission": true,
+    "runtime_verified": false
+  }
+}
