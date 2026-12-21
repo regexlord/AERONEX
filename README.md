@@ -21,61 +21,44 @@ AERONEX is an independent aviation-oriented software project that brings hierarc
 
 \## Application Screenshots
 
+### Login Screen
 
+![Login](docs/screenshots/login.png)
 
-\### Login Screen
+### Main Dashboard
 
-!\[Login](docs/screenshots/login.png)
+![Dashboard](docs/screenshots/dashboard.png)
 
+### Record Management
 
+![Record management](docs/screenshots/add-record.png)
 
-\### Main Dashboard
+### User Management
 
-!\[Dashboard](docs/screenshots/dashboard.png)
-
-
-
-\### S1000D Management
-
-!\[S1000D](docs/screenshots/s1000d.png)
-
-
-
-\### Maintenance Management
-
-!\[Maintenance](docs/screenshots/maintenance.png)
-
-
-
-\### Personnel \& Inventory
-
-!\[Operations](docs/screenshots/operations.png)
-
-
-
-\### Approval Center
-
-!\[Approvals](docs/screenshots/approvals.png)
-
-
+![User management](docs/screenshots/users.png)
 
 ## Technology
 
 Python 3.13.17, FastAPI, SQLite V5, PySide6/Qt WebEngine, HTML, CSS and JavaScript. The separately prepared local Windows installer was built using PyInstaller and Inno Setup.
 
-## Validation summary (2026-12-18)
+## Validation summary (2026-12-21)
 
-|Evidence|Result|
-|-|-|
-|Stage 17 combined regression identities|18,552 passed, 1 skipped, 0 failed|
-|Stage 17 benchmark|12/12 profiles accepted|
-|Final source manifest|468 identities|
-|API operations|74|
-|Frozen EXE package|3,239 files verified|
-|Local installer install/uninstall rehearsal|Passed|
-|Local handover|Passed|
+| Evidence | Result |
+|---|---|
+| Latest full regression run | 18,595 passed, 1 skipped, 1 failed |
+| Follow-up API inventory test | Passed; expected route count corrected from 74 to 76 |
+| Additional subtests in full run | 9 passed |
+| API operations | 76 |
+| Stage 17 benchmark (historical) | 12/12 profiles accepted |
+| Frozen EXE package (historical) | 3,239 files verified |
+| Local installer rehearsal (historical) | Passed |
 
-The regression result combines the R8 full run with the R8.R1 two-test recovery, not a new complete run on the packaged executable. User-reported installed download functionality was accepted for local handover; automated installed download byte parity, independent UNC testing, code signing and redistribution review remain open. No certification or public release is claimed.
+The single full-suite failure was an outdated API inventory expectation after two background-management routes were added. The inventory expectation was corrected and the targeted API inventory test subsequently passed. The entire suite has not been rerun after that correction.
+
+### Remaining release considerations
+
+Automated installed-download byte parity, independent UNC testing, code signing, and third-party asset redistribution review remain open. The project does not claim aviation certification or regulatory approval.
+
 
 ## Source snapshot and local dependencies
 
