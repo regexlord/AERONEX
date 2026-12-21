@@ -78,3 +78,8 @@ Original project code and documentation are offered under the [MIT License](LICE
 
 See [Türkçe proje özeti](docs/PROJE_OZETI_TR.md) and [Third-party review](docs/THIRD_PARTY_REVIEW.md).
 
+## Download
+
+[Download AERONEX 0.1.2 for Windows](https://github.com/regexlord/AERONEX/releases/download/v0.1.2/AERONEX_0.1.2_Windows_Download.zip)
+
+Download the ZIP file, extract it, and run the installer inside.
