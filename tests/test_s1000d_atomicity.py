@@ -47,13 +47,10 @@ FIXTURE = (
     Path(__file__).parent
     / "fixtures"
     / "s1000d"
-    / "official_bike_dm.xml"
+    / "aeronex_synthetic_dm.xml"
 )
 
-EXPECTED_SHA256 = (
-    "0a4d68227d96c272a5f828e2c41dce04b"
-    "0cc3f6178505e2183169cc7da8533ac"
-)
+EXPECTED_SHA256 = "9cf25d081752d3e68845f631f176086b7a3a5c082a6f917139daff33490e5afe"
 
 
 class InjectedFailure(RuntimeError):
@@ -403,7 +400,7 @@ def test_validation_persistence_atomicity(
         assert row["standard_issue"] == "5.0"
 
         assert row["schema_name"] == (
-            "appliccrossreftable.xsd"
+            "descript.xsd"
         )
 
         assert row["document_checksum"] == (
@@ -437,7 +434,7 @@ def test_validation_persistence_atomicity(
 
         assert tuple(binding) == (
             "5.0",
-            "appliccrossreftable.xsd"
+            "descript.xsd"
         )
 
     with monkeypatch.context() as patch:

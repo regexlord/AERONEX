@@ -1,4 +1,4 @@
-
+﻿
 import hashlib
 
 import pytest
@@ -156,8 +156,8 @@ def test_complete_api_inventory(environment):
 
     registry = frozenset(API_POLICIES)
 
-    assert len(registry) == 74
-    assert len(ACTIVE_ROUTE_KEYS) == 74
+    assert len(registry) == 76
+    assert len(ACTIVE_ROUTE_KEYS) == 76
     assert len(CANDIDATE_ROUTE_KEYS) == 0
 
     assert CANDIDATE_ROUTE_KEYS == frozenset()
@@ -179,7 +179,7 @@ def test_complete_api_inventory(environment):
         for method in sorted(methods)
     ]
 
-    assert len(actual) == 74
+    assert len(actual) == 76
     assert len(actual) == len(set(actual))
 
     assert frozenset(actual) == ACTIVE_ROUTE_KEYS

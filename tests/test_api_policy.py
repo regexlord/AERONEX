@@ -92,6 +92,8 @@ OPERATIONS_EXPECTED = (
 )
 
 EXPECTED = EXPECTED + OPERATIONS_EXPECTED + (
+    ("POST", "/api/background/{slot}", "AUTHENTICATED"),
+    ("DELETE", "/api/background/{slot}", "AUTHENTICATED"),
     ("GET", "/api/operations/maintenance_plans", "ADMIN"),
     ("GET", "/api/operations/work_orders", "ADMIN"),
     ("GET", "/api/operations/work_order_documents", "ADMIN"),
@@ -107,7 +109,7 @@ KEYS = tuple((m, p) for m, p, _ in EXPECTED)
 
 
 def test_exact_registry():
-    assert len(API_POLICIES) == 74
+    assert len(API_POLICIES) == 76
     assert set(API_POLICIES) == set(KEYS)
 
 
@@ -144,8 +146,8 @@ def test_role_matrix(method, path, access, role):
 def test_credential_policy(method, path):
     policy = get_api_policy(method, path)
 
-    if path in (
-        "/", "/api/login", "/api/background/{slot}"
+    if path in ("/", "/api/login") or (
+        method == "GET" and path == "/api/background/{slot}"
     ):
         expected = CredentialMode.NONE
     elif path.startswith("/api/secure-files/"):
@@ -184,6 +186,8 @@ def test_unknown_policy_denied(method, path):
 @pytest.mark.parametrize("method,path,guard", [
     ("GET", "/", ResourceGuard.NONE),
     ("GET", "/api/background/{slot}", ResourceGuard.BACKGROUND),
+    ("POST", "/api/background/{slot}", ResourceGuard.BACKGROUND),
+    ("DELETE", "/api/background/{slot}", ResourceGuard.BACKGROUND),
     ("GET", "/api/records", ResourceGuard.SEARCH),
     ("GET", "/api/file/{id}", ResourceGuard.FILE),
     ("GET", "/api/secure-files/{record_id}/preview",
@@ -270,7 +274,7 @@ def test_legacy_inventory():
             "/api/operations/"
         ))
     )
-    assert len(legacy) == 27
+    assert len(legacy) == 29
     assert verify_route_inventory(legacy, frozenset(legacy))
 
 
@@ -319,7 +323,7 @@ ACTIVE_ROUTE_KEYS = frozenset(KEYS) - CANDIDATE_ROUTE_KEYS
 
 
 def test_active_candidate_policy_partition():
-    assert len(ACTIVE_ROUTE_KEYS) == 74
+    assert len(ACTIVE_ROUTE_KEYS) == 76
     assert len(CANDIDATE_ROUTE_KEYS) == 0
     assert len(SECURE_FILE_ROUTE_KEYS) == 2
     assert SECURE_FILE_ROUTE_KEYS <= ACTIVE_ROUTE_KEYS
@@ -346,7 +350,7 @@ def test_actual_application_route_inventory():
         for method in methods
     )
 
-    assert len(actual) == 74
+    assert len(actual) == 76
     assert len(actual) == len(set(actual))
     assert SECURE_FILE_ROUTE_KEYS <= frozenset(actual)
     assert frozenset(actual) == ACTIVE_ROUTE_KEYS

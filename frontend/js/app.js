@@ -261,7 +261,7 @@ function bg(slot){
 
     document.body.style.backgroundImage=
         "linear-gradient(110deg,rgba(4,14,27,.46),rgba(5,18,33,.28)),"
-        +"url('/api/background/"+slot+"')";
+        +"url('/api/background/"+slot+"?v="+Date.now()+"')";
 }
 function axPageBackground(){
     if(!user){bg('login');return;}
@@ -328,7 +328,13 @@ async function render(){
         return;
     }
 
-$('heading').textContent=page==='audit'?auditLabel():t(pages[page]);$('preview').innerHTML='';let c=$('content');try{if(page==='manage'){c.innerHTML=`<form id="record" class="grid">${field('title',14,'required')}${field('code',15,'required placeholder="MODEL-01"')}<label>${t(16)}<br><select name="kind">${[['topic',26],['document',6],['catalog',7],['image',8],['aircraft',9],['component',10]].map(([v,i])=>`<option value="${v}">${t(i)}</option>`).join('')}</select></label>${field('platform',17)}${field('part',18)}<label>${t(19)} <input name="restricted" type="checkbox" value="1"></label><label>${t(21)}<br><input name="file" type="file" multiple></label><button>${t(20)}</button></form>`;formSubmit('record',async f=>{let files=f.getAll('file').filter(x=>x.size);if(files.length){for(let file of files){let g=new FormData();for(let [k,v] of f)if(k!=='file')g.append(k,v);g.append('file',file);await api('upload','POST',g)}}else{let o=Object.fromEntries(f);delete o.file;o.restricted=Number(o.restricted||0);await api('records','POST',o)}});return}
+$('heading').textContent=page==='audit'?auditLabel():t(pages[page]);$('preview').innerHTML='';let c=$('content');try{if(page==='backgrounds'){
+const slots=[['login','Login'],['main','Main screen'],['sub','Subpages'],['detail','Detail pages']];
+c.innerHTML=`<p style="color:#aebdca">Choose a personal JPG, PNG or WebP image (maximum 5 MB) for each screen area.</p><div class="grid">${slots.map(([slot,label])=>`<section class="card" style="padding:16px;margin:8px 0"><h3>${label}</h3><img alt="${label} preview" src="/api/background/${slot}?v=${Date.now()}" style="width:100%;height:145px;object-fit:cover;border-radius:8px;background:#101c2b"><form data-bg-form="${slot}" style="margin-top:12px"><input type="file" name="file" accept="image/jpeg,image/png,image/webp" required><button type="submit">Upload and save</button><button type="button" data-bg-reset="${slot}">Restore default</button></form></section>`).join('')}</div>`;
+c.querySelectorAll('[data-bg-form]').forEach(form=>form.onsubmit=async e=>{e.preventDefault();const slot=form.dataset.bgForm;const file=form.elements.file.files[0];if(!file)return;const data=new FormData();data.append('file',file);try{await api('background/'+slot,'POST',data);alert('Background saved.');if(document.body.dataset.axBackground===slot)bg(slot);render()}catch(err){alert('Upload failed: '+err.message)}});
+c.querySelectorAll('[data-bg-reset]').forEach(button=>button.onclick=async()=>{try{await api('background/'+button.dataset.bgReset,'DELETE');alert('Default background restored.');render()}catch(err){alert('Reset failed: '+err.message)}});
+return}
+if(page==='manage'){c.innerHTML=`<form id="record" class="grid">${field('title',14,'required')}${field('code',15,'required placeholder="MODEL-01"')}<label>${t(16)}<br><select name="kind">${[['topic',26],['document',6],['catalog',7],['image',8],['aircraft',9],['component',10]].map(([v,i])=>`<option value="${v}">${t(i)}</option>`).join('')}</select></label>${field('platform',17)}${field('part',18)}<label>${t(19)} <input name="restricted" type="checkbox" value="1"></label><label>${t(21)}<br><input name="file" type="file" multiple></label><button>${t(20)}</button></form>`;formSubmit('record',async f=>{let files=f.getAll('file').filter(x=>x.size);if(files.length){for(let file of files){let g=new FormData();for(let [k,v] of f)if(k!=='file')g.append(k,v);g.append('file',file);await api('upload','POST',g)}}else{let o=Object.fromEntries(f);delete o.file;o.restricted=Number(o.restricted||0);await api('records','POST',o)}});return}
 
 if(page==='audit'){
         if(user.role!=='01'){

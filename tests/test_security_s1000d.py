@@ -50,15 +50,12 @@ def revision_environment(isolated_connection):
         Path(__file__).parent
         / "fixtures"
         / "s1000d"
-        / "official_bike_dm.xml"
+        / "aeronex_synthetic_dm.xml"
     )
 
     data = fixture.read_bytes()
 
-    assert hashlib.sha256(data).hexdigest() == (
-        "0a4d68227d96c272a5f828e2c41dce04b0"
-        "cc3f6178505e2183169cc7da8533ac"
-    )
+    assert hashlib.sha256(data).hexdigest() == ("9cf25d081752d3e68845f631f176086b7a3a5c082a6f917139daff33490e5afe")
 
     result = store_data_module(connection, data)
 

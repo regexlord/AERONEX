@@ -168,3 +168,16 @@ API_POLICIES = MappingProxyType({
     **{("POST", "/api/operations/"+r): _policy(AccessLevel.ADMIN, Operation.WRITE)
        for r in ("maintenance_configurations", "maintenance_plans", "work_orders", "work_order_documents", "work_order_completions", "directory_scan")},
 })
+
+# Per-user background customization routes.
+API_POLICIES = MappingProxyType({
+    **API_POLICIES,
+    ("POST", "/api/background/{slot}"): ApiPolicy(
+        AccessLevel.AUTHENTICATED, CredentialMode.COOKIE,
+        Operation.WRITE, ResourceGuard.BACKGROUND
+    ),
+    ("DELETE", "/api/background/{slot}"): ApiPolicy(
+        AccessLevel.AUTHENTICATED, CredentialMode.COOKIE,
+        Operation.WRITE, ResourceGuard.BACKGROUND
+    ),
+})

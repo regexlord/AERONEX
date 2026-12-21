@@ -39,7 +39,7 @@ def environment(isolated_connection):
         / "s1000d"
     )
 
-    fixture = directory / "official_bike_dm.xml"
+    fixture = directory / "aeronex_synthetic_dm.xml"
     manifest_path = directory / "fixture_manifest.json"
 
     manifest = json.loads(

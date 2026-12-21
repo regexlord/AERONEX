@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dmodule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://www.s1000d.org/S1000D_5-0/xml_schema_flat/descript.xsd">
+    <identAndStatusSection>
+        <dmAddress>
+            <dmIdent>
+                <dmCode modelIdentCode="AERONEX" systemDiffCode="A"
+                    systemCode="24" subSystemCode="1" subSubSystemCode="0"
+                    assyCode="00" disassyCode="00" disassyCodeVariant="A"
+                    infoCode="040" infoCodeVariant="A" itemLocationCode="A"/>
+                <language languageIsoCode="en" countryIsoCode="US"/>
+                <issueInfo issueNumber="001" inWork="00"/>
+            </dmIdent>
+            <dmAddressItems>
+                <issueDate year="2026" month="12" day="21"/>
+                <dmTitle>
+                    <techName>AERONEX Electrical Power System</techName>
+                    <infoName>Synthetic Description Test Module</infoName>
+                </dmTitle>
+            </dmAddressItems>
+        </dmAddress>
+        <dmStatus>
+            <security securityClassification="01"/>
+            <responsiblePartnerCompany enterpriseCode="AERONEX">
+                <enterpriseName>AERONEX</enterpriseName>
+            </responsiblePartnerCompany>
+            <originator enterpriseCode="AERONEX">
+                <enterpriseName>AERONEX</enterpriseName>
+            </originator>
+            <applic>
+                <assert applicPropertyIdent="environment"
+                    applicPropertyType="condition"
+                    applicPropertyValues="TEST">Test configuration</assert>
+            </applic>
+            <brexDmRef>
+                <dmRef>
+                    <dmRefIdent>
+                        <dmCode modelIdentCode="AERONEX" systemDiffCode="A"
+                            systemCode="24" subSystemCode="1" subSubSystemCode="0"
+                            assyCode="00" disassyCode="00" disassyCodeVariant="A"
+                            infoCode="040" infoCodeVariant="A" itemLocationCode="A"/>
+                    </dmRefIdent>
+                </dmRef>
+            </brexDmRef>
+            <qualityAssurance>
+                <unverified/>
+            </qualityAssurance>
+        </dmStatus>
+    </identAndStatusSection>
+    <content>
+        <description>
+            <para>AERONEX original synthetic S1000D regression fixture.</para>
+            <para>This data is created for automated validation tests.</para>
+        </description>
+    </content>
+</dmodule>
