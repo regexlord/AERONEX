@@ -1,0 +1,55 @@
+
+.ax-operations {
+    background: rgba(12,26,43,.88);
+    border-color: rgba(120,170,220,.24);
+    min-width: 0;
+}
+.ax-operations-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0;
+}
+.ax-operations-tabs button[aria-current="page"] {
+    background: #174c85;
+    border-color: #438fe5;
+}
+.ax-operations .ax-management-table-wrap {
+    max-height: 48vh;
+    overflow: auto;
+}
+.ax-operations th {
+    position: sticky;
+    top: 0;
+}
+.ax-operations td {
+    max-width: 280px;
+    overflow-wrap: anywhere;
+}
+.ax-operations .ax-management-editor {
+    background: rgba(24,44,65,.82);
+}
+.ax-operations [hidden] {
+    display: none !important;
+}
+
+/* Approval UI candidate: preserve existing theme. */
+.ax-approval {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+.ax-approval table {
+    width: 100%;
+}
+.ax-approval td {
+    overflow-wrap: anywhere;
+    max-width: 260px;
+}
+.ax-approval-lock {
+    opacity: .8;
+    font-size: .85rem;
+}
+.ax-operations [hidden] {
+    display: none !important;
+}

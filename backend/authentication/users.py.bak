@@ -1,0 +1,32 @@
+import sqlite3
+import secrets
+
+from fastapi import APIRouter, Request, HTTPException
+from backend.database.db import db
+from backend.authentication.auth import auth, digest, save_user, Login
+
+router = APIRouter()
+
+class User(Login):
+    role: str
+
+@router.get('/api/users')
+def users(req:Request):
+ auth(req,True)
+ with db() as c: return [dict(r) for r in c.execute('SELECT name,role,digest != \"!disabled\" AS active FROM users ORDER BY role,name')]
+@router.post('/api/users')
+def adduser(x:User,req:Request):
+ auth(req,True)
+ if x.role not in ('01','02','03') or len(x.password)<8 or not x.name.strip(): raise HTTPException(400)
+ try:
+  with db() as c: save_user(c,x.name,x.password,x.role)
+ except sqlite3.IntegrityError: raise HTTPException(409)
+ return {}
+@router.post('/api/users/activate')
+def activate(x:User,req:Request):
+ auth(req,True)
+ if len(x.password)<8 or x.role not in ('01','02','03'): raise HTTPException(400)
+ salt=secrets.token_hex(16)
+ with db() as c:
+  if not c.execute("UPDATE users SET salt=?,digest=? WHERE name=? AND role=? AND digest='!disabled'",(salt,digest(x.password,salt),x.name,x.role)).rowcount: raise HTTPException(409)
+ return {}

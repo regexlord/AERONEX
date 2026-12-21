@@ -1,0 +1,516 @@
+
+const languages=[['az','Azərbaycan dili'],['de','Deutsch'],['en','English'],['fr','Français'],['hr','Hrvatski'],['pl','Polski'],['tr','Türkçe'],['ru','Русский']];
+const words={en:'Welcome|Username|Password|Sign in|Sign out|Search|Documents|Catalogues|Images|Aircraft|Components|Add records|Users|Backgrounds|Title|Code|Type|Platform|Part number|Restricted|Save|File|Delete|Open|Error|Saved|Topic|Role|Select a file|Back',tr:'Hoş geldiniz|Kullanıcı adı|Şifre|Oturum aç|Çıkış|Ara|Dokümanlar|Kataloglar|Görseller|Uçaklar|Bileşenler|Kayıt ekle|Kullanıcılar|Arka planlar|Başlık|Kod|Tür|Platform|Parça numarası|Kısıtlı|Kaydet|Dosya|Sil|Aç|Hata|Kaydedildi|Konu|Rol|Dosya seç|Geri',de:'Willkommen|Benutzername|Passwort|Anmelden|Abmelden|Suchen|Dokumente|Kataloge|Bilder|Flugzeuge|Komponenten|Einträge hinzufügen|Benutzer|Hintergründe|Titel|Code|Typ|Plattform|Teilenummer|Beschränkt|Speichern|Datei|Löschen|Öffnen|Fehler|Gespeichert|Thema|Rolle|Datei auswählen|Zurück',az:'Xoş gəlmisiniz|İstifadəçi adı|Şifrə|Daxil ol|Çıxış|Axtar|Sənədlər|Kataloqlar|Şəkillər|Təyyarələr|Komponentlər|Qeyd əlavə et|İstifadəçilər|Fonlar|Başlıq|Kod|Növ|Platforma|Hissə nömrəsi|Məhdud|Saxla|Fayl|Sil|Aç|Xəta|Saxlanıldı|Mövzu|Rol|Fayl seç|Geri',fr:'Bienvenue|Identifiant|Mot de passe|Connexion|Déconnexion|Rechercher|Documents|Catalogues|Images|Aéronefs|Composants|Ajouter|Utilisateurs|Arrière-plans|Titre|Code|Type|Plateforme|Référence|Restreint|Enregistrer|Fichier|Supprimer|Ouvrir|Erreur|Enregistré|Sujet|Rôle|Choisir un fichier|Retour',hr:'Dobro došli|Korisničko ime|Lozinka|Prijava|Odjava|Pretraži|Dokumenti|Katalozi|Slike|Zrakoplovi|Komponente|Dodaj zapis|Korisnici|Pozadine|Naslov|Kod|Vrsta|Platforma|Broj dijela|Ograničeno|Spremi|Datoteka|Izbriši|Otvori|Greška|Spremljeno|Tema|Uloga|Odaberi datoteku|Natrag',pl:'Witamy|Nazwa użytkownika|Hasło|Zaloguj się|Wyloguj|Szukaj|Dokumenty|Katalogi|Obrazy|Samoloty|Komponenty|Dodaj rekord|Użytkownicy|Tła|Tytuł|Kod|Typ|Platforma|Numer części|Ograniczony|Zapisz|Plik|Usuń|Otwórz|Błąd|Zapisano|Temat|Rola|Wybierz plik|Wstecz',ru:'Добро пожаловать|Имя пользователя|Пароль|Войти|Выйти|Поиск|Документы|Каталоги|Изображения|Самолёты|Компоненты|Добавить запись|Пользователи|Фоны|Название|Код|Тип|Платформа|Номер детали|Ограничено|Сохранить|Файл|Удалить|Открыть|Ошибка|Сохранено|Тема|Роль|Выбрать файл|Назад'};
+const $=id=>document.getElementById(id), t=i=>words[$('language').value].split('|')[i], esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let user=null,page='docs',branch='';const pages={docs:6,catalog:7,image:8,aircraft:9,component:10,manage:11,users:12,backgrounds:13};for(const [v,n] of languages)$('language').add(new Option(n,v));$('language').value=localStorage.lang||'en';
+async function api(url,method='GET',data){let opts={method};if(data instanceof FormData)opts.body=data;else if(data){opts.headers={'Content-Type':'application/json'};opts.body=JSON.stringify(data)}let r=await fetch('/api/'+url,opts);if(!r.ok)throw Error(r.status);return r.json()}
+function bg(slot){document.body.style.backgroundImage=`linear-gradient(#10263d55,#10263d55),url('/api/background/${slot}?v=${Date.now()}')`}
+function labels(){document.documentElement.lang=$('language').value;$('welcome').textContent=t(0);$('username').placeholder=t(1);$('password').placeholder=t(2);$('signin').textContent=t(3);$('logout').textContent=t(4);$('search').placeholder=t(5);document.querySelectorAll('[data-page]').forEach(b=>b.textContent=b.dataset.page==="audit"?auditLabel():t(pages[b.dataset.page]));if(user)render()}
+$('language').onchange=()=>{localStorage.lang=$('language').value;labels()};function show(){
+    page='docs';
+    branch='';
+    $('search').value='';
+    $('content').innerHTML='';
+    $('preview').innerHTML='';
+ $('login').hidden=!!user;$('workspace').hidden=!user;$('logout').hidden=!user;document.querySelectorAll('.admin').forEach(e=>e.hidden=user?.role!=='01');bg(user?'main':'login');if(user){$('identity').textContent=user.name+' · '+user.role;render()}}
+$('loginForm').onsubmit=async e=>{e.preventDefault();try{user=await api('login','POST',{name:$('username').value,password:$('password').value});$('password').value='';$('loginError').textContent='';show()}catch(e){$('loginError').textContent=t(24)+' · '+e.message}};$('logout').onclick=async()=>{await api('logout','POST');user=null;show()};document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=b.dataset.page;branch='';$('search').value='';bg('main');render()});$('search').oninput=()=>{page='docs';branch='';bg('main');render()};
+function field(name,i,extra=''){return `<label>${t(i)}<br><input name="${name}" ${extra}></label>`}function formSubmit(id,fn){$(id).onsubmit=async e=>{e.preventDefault();try{await fn(new FormData(e.target));alert(t(25));render()}catch(e){alert(t(24)+' · '+e.message)}}}
+async function render(){if(!user)return;$('heading').textContent=page==='audit'?auditLabel():t(pages[page]);$('preview').innerHTML='';let c=$('content');try{if(page==='manage'){c.innerHTML=`<form id="record" class="grid">${field('title',14,'required')}${field('code',15,'required placeholder="MODEL-01"')}<label>${t(16)}<br><select name="kind">${[['topic',26],['document',6],['catalog',7],['image',8],['aircraft',9],['component',10]].map(([v,i])=>`<option value="${v}">${t(i)}</option>`).join('')}</select></label>${field('platform',17)}${field('part',18)}<label>${t(19)} <input name="restricted" type="checkbox" value="1"></label><label>${t(21)}<br><input name="file" type="file" multiple></label><button>${t(20)}</button></form>`;formSubmit('record',async f=>{let files=f.getAll('file').filter(x=>x.size);if(files.length){for(let file of files){let g=new FormData();for(let [k,v] of f)if(k!=='file')g.append(k,v);g.append('file',file);await api('upload','POST',g)}}else{let o=Object.fromEntries(f);delete o.file;o.restricted=Number(o.restricted||0);await api('records','POST',o)}});return}
+
+if(page==='audit'){
+        if(user.role!=='01'){
+            page='docs';
+            return render();
+        }
+        await renderAudit(c);
+        return;
+    }
+
+    if(page==='users'){
+
+    const rows = await api('users');
+
+    const translations = {
+        en:['Full name','Department','Edit','Active','Inactive','Cancel','Search users','All roles','All statuses','New user','Activate','Deactivate','Reset password','Administrator','Viewer','Limited','Confirm deactivation?','Actions'],
+        tr:['Ad soyad','Departman','D?zenle','Aktif','Pasif','?ptal','Kullan?c? ara','T?m roller','T?m durumlar','Yeni kullan?c?','Aktifle?tir','Pasifle?tir','?ifre s?f?rla','Y?netici','G?r?nt?leyici','K?s?tl?','Hesap pasifle?tirilsin mi?','??lemler'],
+        de:['Vollst?ndiger Name','Abteilung','Bearbeiten','Aktiv','Inaktiv','Abbrechen','Benutzer suchen','Alle Rollen','Alle Status','Neuer Benutzer','Aktivieren','Deaktivieren','Passwort zur?cksetzen','Administrator','Betrachter','Eingeschr?nkt','Konto deaktivieren?','Aktionen'],
+        fr:['Nom complet','Service','Modifier','Actif','Inactif','Annuler','Rechercher','Tous les r?les','Tous les statuts','Nouvel utilisateur','Activer','D?sactiver','R?initialiser le mot de passe','Administrateur','Lecteur','Limit?','D?sactiver le compte ?','Actions'],
+        az:['Ad soyad','??b?','Redakt? et','Aktiv','Passiv','L??v et','?stifad??i axtar','B?t?n rollar','B?t?n statuslar','Yeni istifad??i','Aktivl??dir','Deaktivl??dir','?ifr?ni s?f?rla','Administrator','?zl?yici','M?hdud','Hesab deaktiv edilsin?','?m?liyyatlar'],
+        hr:['Puno ime','Odjel','Uredi','Aktivan','Neaktivan','Odustani','Pretra?i korisnike','Sve uloge','Svi statusi','Novi korisnik','Aktiviraj','Deaktiviraj','Resetiraj lozinku','Administrator','Pregledavatelj','Ograni?en','Deaktivirati ra?un?','Radnje'],
+        pl:['Imi? i nazwisko','Dzia?','Edytuj','Aktywny','Nieaktywny','Anuluj','Szukaj u?ytkownik?w','Wszystkie role','Wszystkie statusy','Nowy u?ytkownik','Aktywuj','Dezaktywuj','Resetuj has?o','Administrator','Obserwator','Ograniczony','Dezaktywowa? konto?','Dzia?ania'],
+        ru:['?????? ???','?????','????????','???????','?????????','??????','????? ?????????????','??? ????','??? ???????','????? ????????????','????????????','??????????????','???????? ??????','?????????????','????????','????????????','?????????????? ????????','????????']
+    };
+
+    const l = translations[$('language').value] || translations.en;
+
+    const roles = {
+        '01':l[13],
+        '02':l[14],
+        '03':l[15]
+    };
+
+    const roleOptions = Object.entries(roles)
+        .map(([k,v])=>`<option value="${k}">${k} - ${v}</option>`)
+        .join('');
+
+    c.innerHTML = `
+        <div class="um-stats">
+            ${Object.entries(roles).map(([k,v])=>{
+                const group=rows.filter(r=>r.role===k);
+                return `<div>
+                    <strong>${k} - ${v}</strong>
+                    <h2>${group.length}</h2>
+                    <small>${l[3]}: ${group.filter(r=>r.active).length}</small>
+                </div>`;
+            }).join('')}
+        </div>
+
+        <div class="um-toolbar">
+            <input id="userfilter" placeholder="${l[6]}">
+
+            <select id="rolefilter">
+                <option value="">${l[7]}</option>
+                ${roleOptions}
+            </select>
+
+            <select id="statusfilter">
+                <option value="">${l[8]}</option>
+                <option value="active">${l[3]}</option>
+                <option value="inactive">${l[4]}</option>
+            </select>
+
+            <button id="createuser">+ ${l[9]}</button>
+        </div>
+
+        <div id="usereditor"></div>
+
+        <div class="um-table-wrap">
+            <table class="um-table">
+                <thead>
+                    <tr>
+                        <th>${t(1)}</th>
+                        <th>${l[0]}</th>
+                        <th>${l[1]}</th>
+                        <th>${t(27)}</th>
+                        <th>Status</th>
+                        <th>${l[17]}</th>
+                    </tr>
+                </thead>
+                <tbody id="userlist"></tbody>
+            </table>
+        </div>
+    `;
+
+
+    const permissionWords = {"en": ["Permissions", "Category", "Branch", "Record", "Grant", "Revoke", "Close", "Current permissions", "Select target", "No permissions", "Revoke permission?"], "tr": ["Permissions", "Kategori", "Dal", "Kayit", "Izin ver", "Izni kaldir", "Kapat", "Mevcut izinler", "Hedef sec", "Izin bulunmuyor", "Izin kaldirilsin mi?"], "de": ["Berechtigungen", "Kategorie", "Zweig", "Datensatz", "Erteilen", "Entziehen", "Schliessen", "Aktuelle Berechtigungen", "Ziel auswaehlen", "Keine Berechtigungen", "Berechtigung entziehen?"], "fr": ["Autorisations", "Categorie", "Branche", "Enregistrement", "Accorder", "Retirer", "Fermer", "Autorisations actuelles", "Choisir une cible", "Aucune autorisation", "Retirer cette autorisation ?"], "az": ["Permissions", "Kateqoriya", "Bolme", "Qeyd", "Icaze ver", "Icazeni legv et", "Bagla", "Movcud icazeler", "Hedef sec", "Icaze yoxdur", "Icaze legv edilsin?"], "hr": ["Dozvole", "Kategorija", "Grana", "Zapis", "Dodijeli", "Opozovi", "Zatvori", "Trenutne dozvole", "Odaberi cilj", "Nema dozvola", "Opozvati dozvolu?"], "pl": ["Uprawnienia", "Kategoria", "Galaz", "Rekord", "Nadaj", "Cofnij", "Zamknij", "Aktualne uprawnienia", "Wybierz cel", "Brak uprawnien", "Cofnac uprawnienie?"], "ru": ["Permissions", "Category", "Branch", "Record", "Grant", "Revoke", "Close", "Current permissions", "Select target", "No permissions", "Revoke permission?"]};
+    const pm = permissionWords[$('language').value]
+        || permissionWords.en;
+
+    async function openPermissions(r){
+
+        const editor = $('usereditor');
+
+        const [grants, records] = await Promise.all([
+            api('permissions/'+encodeURIComponent(r.name)),
+            api('records')
+        ]);
+
+        if(!editor.isConnected || page!=='users') return;
+
+        const categories = [
+            ['topic',26],
+            ['document',6],
+            ['catalog',7],
+            ['image',8],
+            ['aircraft',9],
+            ['component',10]
+        ];
+
+        const categoryName = value => {
+            const item = categories.find(x=>x[0]===value);
+            return item ? t(item[1]) : value;
+        };
+
+        const scopeName = scope => ({
+            category:pm[1],
+            branch:pm[2],
+            record:pm[3]
+        })[scope] || scope;
+
+        const targetName = grant => {
+            if(grant.scope==='category')
+                return categoryName(grant.target);
+
+            if(grant.scope==='record'){
+                const item=records.find(
+                    x=>String(x.id)===grant.target
+                );
+                if(item)
+                    return item.code+' - '+item.title;
+            }
+
+            return grant.target;
+        };
+
+        editor.innerHTML=`
+            <div class="um-editor">
+                <h3>${pm[0]} - ${esc(r.name)}</h3>
+                <p>03 - ${esc(roles['03'])}</p>
+
+                <form id="permissionform" class="grid">
+                    <label>${t(16)}
+                        <select id="permissionscope">
+                            <option value="category">${pm[1]}</option>
+                            <option value="branch">${pm[2]}</option>
+                            <option value="record">${pm[3]}</option>
+                        </select>
+                    </label>
+
+                    <label>${pm[8]}
+                        <select id="permissiontarget" required>
+                        </select>
+                    </label>
+
+                    <button type="submit">${pm[4]}</button>
+                    <button type="button" id="closepermissions">
+                        ${pm[6]}
+                    </button>
+                </form>
+
+                <h3>${pm[7]} (${grants.length})</h3>
+
+                <div class="um-table-wrap">
+                    <table class="um-table">
+                        <thead>
+                            <tr>
+                                <th>${t(16)}</th>
+                                <th>${pm[8]}</th>
+                                <th>${l[17]}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${grants.map(g=>`
+                                <tr>
+                                    <td>${esc(scopeName(g.scope))}</td>
+                                    <td>${esc(targetName(g))}</td>
+                                    <td>
+                                        <button
+                                            class="um-danger"
+                                            data-revoke="${esc(g.id)}">
+                                            ${pm[5]}
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    ${grants.length?'':`<p>${pm[9]}</p>`}
+                </div>
+            </div>
+        `;
+
+        function drawTargets(){
+
+            const scope=$('permissionscope').value;
+            const select=$('permissiontarget');
+
+            select.innerHTML='';
+            select.add(new Option(pm[8],''));
+
+            let options=[];
+
+            if(scope==='category'){
+                options=categories.map(
+                    ([value,index])=>[value,t(index)]
+                );
+            }
+
+            if(scope==='branch'){
+                options=records
+                    .filter(x=>x.kind==='topic')
+                    .map(x=>[
+                        x.code,
+                        x.code+' - '+x.title
+                    ]);
+            }
+
+            if(scope==='record'){
+                options=records.map(x=>[
+                    String(x.id),
+                    x.code+' - '+x.title
+                ]);
+            }
+
+            for(const [value,label] of options){
+                const exists=grants.some(g=>
+                    g.scope===scope && g.target===value
+                );
+
+                if(!exists)
+                    select.add(new Option(label,value));
+            }
+        }
+
+        $('permissionscope').onchange=drawTargets;
+        drawTargets();
+
+        $('closepermissions').onclick=()=>{
+            editor.innerHTML='';
+        };
+
+        $('permissionform').onsubmit=async e=>{
+            e.preventDefault();
+
+            const button=e.target.querySelector(
+                'button[type="submit"]'
+            );
+
+            button.disabled=true;
+
+            try{
+                await api('permissions/grant','POST',{
+                    username:r.name,
+                    scope:$('permissionscope').value,
+                    target:$('permissiontarget').value
+                });
+
+                await openPermissions(r);
+
+            }catch(e){
+                alert(t(24)+' - '+e.message);
+            }finally{
+                button.disabled=false;
+            }
+        };
+
+        editor.querySelectorAll('[data-revoke]')
+            .forEach(b=>{
+                b.onclick=async()=>{
+                    if(!confirm(pm[10])) return;
+
+                    b.disabled=true;
+
+                    try{
+                        await api(
+                            'permissions/'+b.dataset.revoke,
+                            'DELETE'
+                        );
+
+                        await openPermissions(r);
+
+                    }catch(e){
+                        alert(t(24)+' - '+e.message);
+                    }finally{
+                        b.disabled=false;
+                    }
+                };
+            });
+
+        editor.scrollIntoView({block:'nearest'});
+    }
+
+    function drawUsers(){
+
+        const q=$('userfilter').value.toLowerCase();
+        const role=$('rolefilter').value;
+        const status=$('statusfilter').value;
+
+        const filtered=rows.filter(r=>
+            [r.name,r.full_name,r.department]
+            .some(v=>String(v||'').toLowerCase().includes(q))
+            && (!role||r.role===role)
+            && (!status||Boolean(r.active)===(status==='active'))
+        );
+
+        $('userlist').innerHTML=filtered.map(r=>`
+            <tr>
+                <td><strong>${esc(r.name)}</strong></td>
+                <td>${esc(r.full_name||'-')}</td>
+                <td>${esc(r.department||'-')}</td>
+                <td>${esc(r.role)} - ${esc(roles[r.role]||'')}</td>
+                <td class="${r.active?'um-active':'um-inactive'}">
+                    ${r.active?l[3]:l[4]}
+                </td>
+                <td>
+                    <div class="um-actions">
+                        ${r.role==='03'?`
+                            <button
+                                data-action="permissions"
+                                data-name="${esc(r.name)}">
+                                ${pm[0]}
+                            </button>
+                        `:''}
+
+                        <button data-action="edit" data-name="${esc(r.name)}">${l[2]}</button>
+
+                        ${r.active?`
+                            <button data-action="reset" data-name="${esc(r.name)}">${l[12]}</button>
+
+                            ${r.name!==user.name?`
+                                <button class="um-danger"
+                                    data-action="deactivate"
+                                    data-name="${esc(r.name)}">${l[11]}</button>
+                            `:''}
+                        `:`
+                            <button class="um-positive"
+                                data-action="activate"
+                                data-name="${esc(r.name)}">${l[10]}</button>
+                        `}
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+
+        $('userlist').querySelectorAll('[data-action]')
+        .forEach(b=>{
+            b.onclick=async()=>{
+                const r=rows.find(x=>x.name===b.dataset.name);
+                const action=b.dataset.action;
+
+                try{
+                    if(action==='permissions'){
+                        await openPermissions(r);
+                    }else if(action==='deactivate'){
+                        if(confirm(l[16])){
+                            await api('users/deactivate','POST',{name:r.name});
+                            render();
+                        }
+                    }else{
+                        openEditor(action,r);
+                    }
+                }catch(e){
+                    alert(t(24)+' - '+e.message);
+                }
+            };
+        });
+    }
+
+    function openEditor(action,r={}){
+
+        const editing=action==='edit';
+        const creating=action==='create';
+
+        const title={
+            edit:l[2],
+            create:l[9],
+            activate:l[10],
+            reset:l[12]
+        }[action];
+
+        $('usereditor').innerHTML=`
+            <div class="um-editor">
+                <h3>${title} ${esc(r.name||'')}</h3>
+
+                <form id="accountform" class="grid">
+
+                    ${(editing||creating)?`
+                        <label>${t(1)}<br>
+                            <input name="name" required
+                                value="${esc(r.name||'')}"
+                                placeholder="name.department">
+                        </label>
+
+                        <label>${l[0]}<br>
+                            <input name="full_name"
+                                value="${esc(r.full_name||'')}">
+                        </label>
+
+                        <label>${l[1]}<br>
+                            <input name="department"
+                                value="${esc(r.department||'')}">
+                        </label>
+                    `:''}
+
+                    ${creating?`
+                        <label>${t(27)}<br>
+                            <select name="role">${roleOptions}</select>
+                        </label>
+                    `:''}
+
+                    ${!editing?`
+                        <label>${t(2)}<br>
+                            <input name="password"
+                                type="password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required>
+                        </label>
+                    `:''}
+
+                    <button>${t(20)}</button>
+                    <button type="button" id="cancelaccount">${l[5]}</button>
+
+                </form>
+            </div>
+        `;
+
+        $('cancelaccount').onclick=()=>{
+            $('usereditor').innerHTML='';
+        };
+
+        formSubmit('accountform',async f=>{
+
+            const data=Object.fromEntries(f);
+
+            if(creating){
+                await api('users','POST',data);
+            }
+
+            if(editing){
+                const result=await api('users/edit','POST',{
+                    old_name:r.name,
+                    new_name:data.name,
+                    full_name:data.full_name,
+                    department:data.department
+                });
+
+                if(user.name===r.name && result.name!==r.name){
+                    await api('logout','POST');
+                    user=null;
+                    show();
+                }
+            }
+
+            if(action==='activate'){
+                await api('users/activate','POST',{
+                    name:r.name,
+                    role:r.role,
+                    password:data.password
+                });
+            }
+
+            if(action==='reset'){
+                await api('users/reset-password','POST',{
+                    name:r.name,
+                    password:data.password
+                });
+
+                if(user.name===r.name){
+                    await api('logout','POST');
+                    user=null;
+                    show();
+                }
+            }
+        });
+
+        $('usereditor').scrollIntoView({block:'nearest'});
+    }
+
+    $('userfilter').oninput=drawUsers;
+    $('rolefilter').onchange=drawUsers;
+    $('statusfilter').onchange=drawUsers;
+    $('createuser').onclick=()=>openEditor('create');
+
+    drawUsers();
+
+    return;
+}
+let q=$('search').value,rows=await api('records?q='+encodeURIComponent(q));
+if(page!=='docs')rows=rows.filter(r=>r.kind===page);
+else if(!q){
+ const all=rows; const nodes=new Map();
+ for(const r of all){const parts=r.code.split('-');for(let i=1;i<parts.length;i++){const code=parts.slice(0,i).join('-');if(!nodes.has(code))nodes.set(code,{id:'virtual:'+code,code,title:'',kind:'topic',virtual:true});} }
+ for(const r of all)if(!r.filename)nodes.set(r.code,r);
+ rows=[...nodes.values(),...all.filter(r=>r.filename)].filter(r=>branch?(r.code===branch&&r.filename)||(r.code.startsWith(branch+'-')&&r.code.split('-').length===branch.split('-').length+1):r.code.split('-').length===1).sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
+}
+c.innerHTML=(branch?`<button id="back">‹ ${t(29)}</button><p>${esc(branch)}</p>`:'')+rows.map(r=>`<article><strong>${esc(r.code)}</strong> · ${esc(r.title)}<p><small>${esc(r.platform)} ${esc(r.part)} ${esc(r.filename)}</small></p><button data-open="${esc(r.id)}">${r.filename?t(23):'› '+t(23)}</button> ${user.role==='01'&&!r.virtual?`<button data-delete="${r.id}">${t(22)}</button>`:''}</article>`).join('');if($('back'))$('back').onclick=()=>{branch=branch.split('-').slice(0,-1).join('-');bg(branch?branch.split('-').length>2?'detail':'sub':'main');render()};c.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{let r=rows.find(x=>String(x.id)===b.dataset.open);if(r.filename){bg('detail');let url='/api/file/'+r.id;$('preview').innerHTML=/\.(png|jpe?g|webp)$/i.test(r.filename)?`<img src="${url}">`:/\.pdf$/i.test(r.filename)?`<iframe src="${url}"></iframe>`:`<a href="${url}" download>${esc(r.filename)}</a>`}else{branch=r.code;page='docs';$('search').value='';bg(branch.split('-').length>2?'detail':'sub');render()}});c.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(confirm(t(22)+'?')){await api('records/'+b.dataset.delete,'DELETE');render()}})}catch(e){c.textContent=t(24)+' · '+e.message}}
+labels();show();api('me').then(u=>{user=u;show()}).catch(()=>{});

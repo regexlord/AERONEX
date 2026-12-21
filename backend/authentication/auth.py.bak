@@ -1,0 +1,35 @@
+import hashlib
+import hmac
+import secrets
+
+from fastapi import APIRouter, Request, HTTPException
+from pydantic import BaseModel
+from backend.database.db import db
+
+router = APIRouter()
+sessions = {}
+
+class Login(BaseModel):
+    name: str
+    password: str
+
+def digest(p,s): return hashlib.pbkdf2_hmac('sha256',p.encode(),bytes.fromhex(s),600000).hex()
+def save_user(c,n,p,r):
+ s=secrets.token_hex(16); c.execute('INSERT INTO users VALUES(?,?,?,?)',(n,r,s,digest(p,s)))
+
+def auth(req,admin=False):
+ n=sessions.get(req.cookies.get('session',''))
+ with db() as c: u=c.execute('SELECT name,role FROM users WHERE name=?',(n,)).fetchone()
+ if not u: raise HTTPException(401)
+ if admin and u['role']!='01': raise HTTPException(403)
+ return dict(u)
+@router.post('/api/login')
+def login(x:Login,response:__import__('fastapi').Response):
+ with db() as c: u=c.execute('SELECT * FROM users WHERE name=?',(x.name,)).fetchone()
+ if not u or u['digest']=='!disabled' or not hmac.compare_digest(u['digest'],digest(x.password,u['salt'])): raise HTTPException(401)
+ t=secrets.token_urlsafe(32); sessions[t]=x.name; response.set_cookie('session',t,httponly=True,samesite='strict'); return {'name':x.name,'role':u['role']}
+@router.post('/api/logout')
+def logout(req:Request,response:__import__('fastapi').Response):
+ sessions.pop(req.cookies.get('session',''),None); response.delete_cookie('session'); return {}
+@router.get('/api/me')
+def me(req:Request): return auth(req)

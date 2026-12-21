@@ -1,0 +1,402 @@
+
+const auditWords = {
+    en: [
+        "Audit Logs","Total events","Successful","Failed",
+        "Denied","All modules","All results","Date from",
+        "Date to","Apply filters","Refresh","Timestamp",
+        "Module","Action","Result","Details","Before",
+        "After","Previous","Next","No events","Page",
+        "Target","Authentication","Users","Permissions",
+        "Documents","Clear filters","Loading..."
+    ],
+    tr: [
+        "Denetim Kayitlari","Toplam islem","Basarili",
+        "Basarisiz","Reddedildi","Tum moduller",
+        "Tum sonuclar","Baslangic tarihi","Bitis tarihi",
+        "Filtrele","Yenile","Zaman","Modul","Islem",
+        "Sonuc","Detaylar","Once","Sonra","Onceki",
+        "Sonraki","Kayit bulunamadi","Sayfa","Hedef",
+        "Kimlik dogrulama","Kullanicilar","Yetkiler",
+        "Dokumanlar","Filtreleri temizle","Yukleniyor..."
+    ],
+    de: [
+        "Audit-Protokolle","Ereignisse","Erfolgreich",
+        "Fehlgeschlagen","Abgelehnt","Alle Module",
+        "Alle Ergebnisse","Von","Bis","Filtern",
+        "Aktualisieren","Zeitpunkt","Modul","Aktion",
+        "Ergebnis","Details","Vorher","Nachher",
+        "Zur\u00fcck","Weiter","Keine Ereignisse","Seite",
+        "Ziel","Authentifizierung","Benutzer",
+        "Berechtigungen","Dokumente","Filter zur\u00fccksetzen",
+        "Laden..."
+    ],
+    fr: [
+        "Journal d'audit","Total","R\u00e9ussis","\u00c9checs",
+        "Refus\u00e9s","Tous les modules","Tous les r\u00e9sultats",
+        "Date de d\u00e9but","Date de fin","Filtrer",
+        "Actualiser","Horodatage","Module","Action",
+        "R\u00e9sultat","D\u00e9tails","Avant","Apr\u00e8s",
+        "Pr\u00e9c\u00e9dent","Suivant","Aucun \u00e9v\u00e9nement","Page",
+        "Cible","Authentification","Utilisateurs",
+        "Autorisations","Documents","Effacer les filtres",
+        "Chargement..."
+    ],
+    az: [
+        "Audit qeydl\u0259ri","C\u0259mi hadis\u0259",
+        "U\u011furlu","U\u011fursuz","R\u0259dd edildi",
+        "B\u00fct\u00fcn modullar","B\u00fct\u00fcn n\u0259tic\u0259l\u0259r",
+        "Ba\u015flan\u011f\u0131c","Son tarix","Filtrl\u0259",
+        "Yenil\u0259","Vaxt","Modul","\u018fm\u0259liyyat",
+        "N\u0259tic\u0259","Detallar","\u018fvv\u0259l",
+        "Sonra","\u018fvv\u0259lki","N\u00f6vb\u0259ti",
+        "Qeyd yoxdur","S\u0259hif\u0259","H\u0259d\u0259f",
+        "Autentifikasiya","\u0130stifad\u0259\u00e7il\u0259r",
+        "\u0130caz\u0259l\u0259r","S\u0259n\u0259dl\u0259r",
+        "Filtrl\u0259ri sil","Y\u00fckl\u0259nir..."
+    ],
+    hr: [
+        "Revizijski zapisi","Ukupno","Uspje\u0161no",
+        "Neuspje\u0161no","Odbijeno","Svi moduli",
+        "Svi rezultati","Od datuma","Do datuma",
+        "Filtriraj","Osvje\u017ei","Vrijeme","Modul",
+        "Radnja","Rezultat","Detalji","Prije","Poslije",
+        "Prethodno","Sljede\u0107e","Nema zapisa","Stranica",
+        "Cilj","Autentifikacija","Korisnici","Dozvole",
+        "Dokumenti","O\u010disti filtre","U\u010ditavanje..."
+    ],
+    pl: [
+        "Dziennik audytu","Wszystkie zdarzenia",
+        "Sukces","Niepowodzenie","Odmowa",
+        "Wszystkie modu\u0142y","Wszystkie wyniki",
+        "Data od","Data do","Filtruj","Od\u015bwie\u017c",
+        "Czas","Modu\u0142","Akcja","Wynik","Szczeg\u00f3\u0142y",
+        "Przed","Po","Poprzednia","Nast\u0119pna",
+        "Brak zdarze\u0144","Strona","Cel",
+        "Uwierzytelnianie","U\u017cytkownicy",
+        "Uprawnienia","Dokumenty","Wyczy\u015b\u0107 filtry",
+        "\u0141adowanie..."
+    ],
+    ru: [
+        "\u0416\u0443\u0440\u043d\u0430\u043b \u0430\u0443\u0434\u0438\u0442\u0430",
+        "\u0412\u0441\u0435\u0433\u043e",
+        "\u0423\u0441\u043f\u0435\u0448\u043d\u043e",
+        "\u041e\u0448\u0438\u0431\u043a\u0430",
+        "\u041e\u0442\u043a\u0430\u0437",
+        "\u0412\u0441\u0435 \u043c\u043e\u0434\u0443\u043b\u0438",
+        "\u0412\u0441\u0435 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b",
+        "\u0414\u0430\u0442\u0430 \u043e\u0442",
+        "\u0414\u0430\u0442\u0430 \u0434\u043e",
+        "\u0424\u0438\u043b\u044c\u0442\u0440",
+        "\u041e\u0431\u043d\u043e\u0432\u0438\u0442\u044c",
+        "\u0412\u0440\u0435\u043c\u044f",
+        "\u041c\u043e\u0434\u0443\u043b\u044c",
+        "\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u0435",
+        "\u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442",
+        "\u0414\u0435\u0442\u0430\u043b\u0438",
+        "\u0414\u043e","\u041f\u043e\u0441\u043b\u0435",
+        "\u041d\u0430\u0437\u0430\u0434",
+        "\u0414\u0430\u043b\u0435\u0435",
+        "\u041d\u0435\u0442 \u0437\u0430\u043f\u0438\u0441\u0435\u0439",
+        "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430",
+        "\u0426\u0435\u043b\u044c",
+        "\u0410\u0443\u0442\u0435\u043d\u0442\u0438\u0444\u0438\u043a\u0430\u0446\u0438\u044f",
+        "\u041f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u0438",
+        "\u041f\u0440\u0430\u0432\u0430",
+        "\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b",
+        "\u0421\u0431\u0440\u043e\u0441",
+        "\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430..."
+    ]
+};
+
+auditWords.tr = [
+    "Denetim Kay\u0131tlar\u0131",
+    "Toplam i\u015flem",
+    "Ba\u015far\u0131l\u0131",
+    "Ba\u015far\u0131s\u0131z",
+    "Reddedildi",
+    "T\u00fcm mod\u00fcller",
+    "T\u00fcm sonu\u00e7lar",
+    "Ba\u015flang\u0131\u00e7 tarihi",
+    "Biti\u015f tarihi",
+    "Filtrele","Yenile","Zaman",
+    "Mod\u00fcl","\u0130\u015flem","Sonu\u00e7",
+    "Detaylar","\u00d6nce","Sonra",
+    "\u00d6nceki","Sonraki",
+    "Kay\u0131t bulunamad\u0131","Sayfa","Hedef",
+    "Kimlik do\u011frulama",
+    "Kullan\u0131c\u0131lar","Yetkiler",
+    "Dok\u00fcmanlar",
+    "Filtreleri temizle",
+    "Y\u00fckleniyor..."
+];
+
+const auditEventId = {"en": "Event ID", "tr": "Olay kimli\u011fi", "de": "Ereignis-ID", "fr": "Identifiant de l\u2019\u00e9v\u00e9nement", "az": "Hadis\u0259 identifikatoru", "hr": "ID doga\u0111aja", "pl": "Identyfikator zdarzenia", "ru": "\u0418\u0434\u0435\u043d\u0442\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440 \u0441\u043e\u0431\u044b\u0442\u0438\u044f"};
+
+function auditLabel(){
+    return (auditWords[$('language').value] || auditWords.en)[0];
+}
+
+async function renderAudit(c){
+
+    const l = auditWords[$('language').value] || auditWords.en;
+    const actor = user;
+
+    const modules = {
+        authentication:l[23],
+        users:l[24],
+        permissions:l[25],
+        documents:l[26]
+    };
+
+    const results = {
+        success:l[2],
+        failed:l[3],
+        denied:l[4]
+    };
+
+    c.innerHTML = `
+        <section id="auditpanel">
+            <div id="auditstats" class="audit-stats"></div>
+
+            <form id="auditfilters">
+                <input name="q" placeholder="${t(5)}" maxlength="200">
+                <input name="username" placeholder="${t(1)}" maxlength="100">
+
+                <select name="module">
+                    <option value="">${l[5]}</option>
+                    ${Object.entries(modules).map(([k,v])=>
+                        `<option value="${k}">${esc(v)}</option>`
+                    ).join('')}
+                </select>
+
+                <select name="result">
+                    <option value="">${l[6]}</option>
+                    ${Object.entries(results).map(([k,v])=>
+                        `<option value="${k}">${esc(v)}</option>`
+                    ).join('')}
+                </select>
+
+                <label>${l[7]} (UTC)
+                    <input name="date_from" type="date">
+                </label>
+
+                <label>${l[8]} (UTC)
+                    <input name="date_to" type="date">
+                </label>
+
+                <div class="audit-buttons">
+                    <button type="submit">${l[9]}</button>
+                    <button type="button" id="auditclear">${l[27]}</button>
+                    <button type="button" id="auditrefresh">${l[10]}</button>
+                </div>
+            </form>
+
+            <div id="auditerror" role="alert"></div>
+
+            <div class="audit-table-wrap">
+                <table class="um-table">
+                    <thead>
+                        <tr>
+                            <th>${l[11]} (UTC)</th>
+                            <th>${t(1)}</th>
+                            <th>${l[12]}</th>
+                            <th>${l[13]}</th>
+                            <th>${l[14]}</th>
+                            <th>${l[15]}</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditrows"></tbody>
+                </table>
+            </div>
+
+            <div class="audit-pagination">
+                <button id="auditprev">${l[18]}</button>
+                <span id="auditpage"></span>
+                <button id="auditnext">${l[19]}</button>
+            </div>
+
+            <div id="auditdetail" hidden></div>
+        </section>
+    `;
+
+    const panel = $('auditpanel');
+
+    const alive = () =>
+        panel.isConnected &&
+        page === 'audit' &&
+        user === actor &&
+        user.role === '01';
+
+    let current = 1;
+    let pagesCount = 0;
+    let requestId = 0;
+
+    function pretty(value){
+        if(value == null) return '-';
+
+        try{
+            return JSON.stringify(
+                typeof value === 'string' ? JSON.parse(value) : value,
+                null, 2
+            );
+        }catch{
+            return String(value);
+        }
+    }
+
+    function showDetail(r){
+        const detail = $('auditdetail');
+
+        detail.hidden = false;
+
+        detail.innerHTML = `
+            <h3>${esc(r.action)}</h3>
+            <p>${esc(r.timestamp)} | ${esc(r.username || '-')}</p>
+            <p>${auditEventId[$('language').value] || auditEventId.en}: ${esc(r.event_id)}</p>
+            <p>${l[22]}: ${esc(r.target_type)} / ${esc(r.target_id)}</p>
+            <div class="audit-snapshots">
+                <div>
+                    <strong>${l[16]}</strong>
+                    <pre>${esc(pretty(r.old_value))}</pre>
+                </div>
+                <div>
+                    <strong>${l[17]}</strong>
+                    <pre>${esc(pretty(r.new_value))}</pre>
+                </div>
+            </div>
+            <p>${esc(r.details || '')}</p>
+            <button id="auditclose">${t(29)}</button>
+        `;
+
+        $('auditclose').onclick = () => {
+            detail.hidden = true;
+            detail.innerHTML = '';
+        };
+
+        detail.scrollIntoView({block:'nearest'});
+    }
+
+    async function load(){
+
+        const id = ++requestId;
+
+        $('auditerror').textContent = '';
+        $('auditdetail').hidden = true;
+        $('auditdetail').innerHTML = '';
+        $('auditrows').textContent = '';
+        $('auditpage').textContent = l[28];
+        $('auditprev').disabled = true;
+        $('auditnext').disabled = true;
+
+        const params = new URLSearchParams();
+
+        for(const [k,v] of new FormData($('auditfilters'))){
+            if(String(v).trim()) params.set(k,v);
+        }
+
+        params.set('page',current);
+        params.set('limit',50);
+
+        try{
+            const [stats,data] = await Promise.all([
+                api('audit/stats'),
+                api('audit/logs?'+params.toString())
+            ]);
+
+            if(!alive() || id !== requestId) return;
+
+            pagesCount = data.pages;
+
+            if(current > Math.max(1,pagesCount)){
+                current = Math.max(1,pagesCount);
+                return load();
+            }
+
+            $('auditstats').innerHTML = [
+                [l[1],stats.total,''],
+                [l[2],stats.results.success || 0,'success'],
+                [l[3],stats.results.failed || 0,'failed'],
+                [l[4],stats.results.denied || 0,'denied']
+            ].map(([label,value,status])=>`
+                <div>
+                    <small>${esc(label)}</small>
+                    <h2 class="audit-${status}">${esc(value)}</h2>
+                </div>
+            `).join('');
+
+            $('auditrows').innerHTML = data.items.map((r,i)=>`
+                <tr>
+                    <td>${esc(r.timestamp)}</td>
+                    <td>${esc(r.username || '-')}</td>
+                    <td>${esc(modules[r.module] || r.module)}</td>
+                    <td>${esc(r.action)}</td>
+                    <td class="audit-${esc(r.result)}">
+                        ${esc(results[r.result] || r.result)}
+                    </td>
+                    <td>
+                        <button data-audit-index="${i}">
+                            ${l[15]}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            if(!data.items.length){
+                $('auditrows').innerHTML =
+                    `<tr><td colspan="6">${l[20]}</td></tr>`;
+            }
+
+            panel.querySelectorAll('[data-audit-index]')
+                .forEach(b=>{
+                    b.onclick=()=>showDetail(
+                        data.items[Number(b.dataset.auditIndex)]
+                    );
+                });
+
+            $('auditpage').textContent =
+                `${l[21]} ${current} / ${Math.max(1,pagesCount)} | ${data.total}`;
+
+            $('auditprev').disabled = current <= 1;
+            $('auditnext').disabled = current >= pagesCount;
+
+        }catch(e){
+
+            if(!alive() || id !== requestId) return;
+
+            $('auditstats').innerHTML = '';
+            $('auditrows').innerHTML = '';
+            $('auditpage').textContent = '';
+            $('auditerror').textContent = t(24)+' - '+e.message;
+        }
+    }
+
+    $('auditfilters').onsubmit = e => {
+        e.preventDefault();
+        current = 1;
+        load();
+    };
+
+    $('auditclear').onclick = () => {
+        $('auditfilters').reset();
+        current = 1;
+        load();
+    };
+
+    $('auditrefresh').onclick = () => load();
+
+    $('auditprev').onclick = () => {
+        if(current > 1){
+            current--;
+            load();
+        }
+    };
+
+    $('auditnext').onclick = () => {
+        if(current < pagesCount){
+            current++;
+            load();
+        }
+    };
+
+    await load();
+}

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dmodule>
+    <identAndStatusSection>
+        <dmAddress>
+            <dmIdent>
+                <dmCode
+                    modelIdentCode="AERONEX"
+                    systemDiffCode="A"
+                    systemCode="24"
+                    subSystemCode="1"
+                    subSubSystemCode="0"
+                    assyCode="00"
+                    disassyCode="00"
+                    disassyCodeVariant="A"
+                    infoCode="040"
+                    infoCodeVariant="A"
+                    itemLocationCode="A"/>
+                <language
+                    languageIsoCode="en"
+                    countryIsoCode="US"/>
+                <issueInfo
+                    issueNumber="001"
+                    inWork="00"/>
+            </dmIdent>
+            <dmAddressItems>
+                <dmTitle>
+                    <techName>Electrical Power System</techName>
+                    <infoName>Description</infoName>
+                </dmTitle>
+            </dmAddressItems>
+        </dmAddress>
+    </identAndStatusSection>
+    <content>
+        <description>
+            <para>AERONEX demonstration data module.</para>
+        </description>
+    </content>
+</dmodule>

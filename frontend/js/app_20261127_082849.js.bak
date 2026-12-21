@@ -1,0 +1,202 @@
+
+const languages=[['az','Azərbaycan dili'],['de','Deutsch'],['en','English'],['fr','Français'],['hr','Hrvatski'],['pl','Polski'],['tr','Türkçe'],['ru','Русский']];
+const words={en:'Welcome|Username|Password|Sign in|Sign out|Search|Documents|Catalogues|Images|Aircraft|Components|Add records|Users|Backgrounds|Title|Code|Type|Platform|Part number|Restricted|Save|File|Delete|Open|Error|Saved|Topic|Role|Select a file|Back',tr:'Hoş geldiniz|Kullanıcı adı|Şifre|Oturum aç|Çıkış|Ara|Dokümanlar|Kataloglar|Görseller|Uçaklar|Bileşenler|Kayıt ekle|Kullanıcılar|Arka planlar|Başlık|Kod|Tür|Platform|Parça numarası|Kısıtlı|Kaydet|Dosya|Sil|Aç|Hata|Kaydedildi|Konu|Rol|Dosya seç|Geri',de:'Willkommen|Benutzername|Passwort|Anmelden|Abmelden|Suchen|Dokumente|Kataloge|Bilder|Flugzeuge|Komponenten|Einträge hinzufügen|Benutzer|Hintergründe|Titel|Code|Typ|Plattform|Teilenummer|Beschränkt|Speichern|Datei|Löschen|Öffnen|Fehler|Gespeichert|Thema|Rolle|Datei auswählen|Zurück',az:'Xoş gəlmisiniz|İstifadəçi adı|Şifrə|Daxil ol|Çıxış|Axtar|Sənədlər|Kataloqlar|Şəkillər|Təyyarələr|Komponentlər|Qeyd əlavə et|İstifadəçilər|Fonlar|Başlıq|Kod|Növ|Platforma|Hissə nömrəsi|Məhdud|Saxla|Fayl|Sil|Aç|Xəta|Saxlanıldı|Mövzu|Rol|Fayl seç|Geri',fr:'Bienvenue|Identifiant|Mot de passe|Connexion|Déconnexion|Rechercher|Documents|Catalogues|Images|Aéronefs|Composants|Ajouter|Utilisateurs|Arrière-plans|Titre|Code|Type|Plateforme|Référence|Restreint|Enregistrer|Fichier|Supprimer|Ouvrir|Erreur|Enregistré|Sujet|Rôle|Choisir un fichier|Retour',hr:'Dobro došli|Korisničko ime|Lozinka|Prijava|Odjava|Pretraži|Dokumenti|Katalozi|Slike|Zrakoplovi|Komponente|Dodaj zapis|Korisnici|Pozadine|Naslov|Kod|Vrsta|Platforma|Broj dijela|Ograničeno|Spremi|Datoteka|Izbriši|Otvori|Greška|Spremljeno|Tema|Uloga|Odaberi datoteku|Natrag',pl:'Witamy|Nazwa użytkownika|Hasło|Zaloguj się|Wyloguj|Szukaj|Dokumenty|Katalogi|Obrazy|Samoloty|Komponenty|Dodaj rekord|Użytkownicy|Tła|Tytuł|Kod|Typ|Platforma|Numer części|Ograniczony|Zapisz|Plik|Usuń|Otwórz|Błąd|Zapisano|Temat|Rola|Wybierz plik|Wstecz',ru:'Добро пожаловать|Имя пользователя|Пароль|Войти|Выйти|Поиск|Документы|Каталоги|Изображения|Самолёты|Компоненты|Добавить запись|Пользователи|Фоны|Название|Код|Тип|Платформа|Номер детали|Ограничено|Сохранить|Файл|Удалить|Открыть|Ошибка|Сохранено|Тема|Роль|Выбрать файл|Назад'};
+const $=id=>document.getElementById(id), t=i=>words[$('language').value].split('|')[i], esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let user=null,page='docs',branch='';const pages={docs:6,catalog:7,image:8,aircraft:9,component:10,manage:11,users:12,backgrounds:13};for(const [v,n] of languages)$('language').add(new Option(n,v));$('language').value=localStorage.lang||'en';
+async function api(url,method='GET',data){let opts={method};if(data instanceof FormData)opts.body=data;else if(data){opts.headers={'Content-Type':'application/json'};opts.body=JSON.stringify(data)}let r=await fetch('/api/'+url,opts);if(!r.ok)throw Error(r.status);return r.json()}
+function bg(slot){document.body.style.backgroundImage=`linear-gradient(#10263d55,#10263d55),url('/api/background/${slot}?v=${Date.now()}')`}
+function labels(){document.documentElement.lang=$('language').value;$('welcome').textContent=t(0);$('username').placeholder=t(1);$('password').placeholder=t(2);$('signin').textContent=t(3);$('logout').textContent=t(4);$('search').placeholder=t(5);document.querySelectorAll('[data-page]').forEach(b=>b.textContent=t(pages[b.dataset.page]));if(user)render()}
+$('language').onchange=()=>{localStorage.lang=$('language').value;labels()};function show(){ $('login').hidden=!!user;$('workspace').hidden=!user;$('logout').hidden=!user;document.querySelectorAll('.admin').forEach(e=>e.hidden=user?.role!=='01');bg(user?'main':'login');if(user){$('identity').textContent=user.name+' · '+user.role;render()}}
+$('loginForm').onsubmit=async e=>{e.preventDefault();try{user=await api('login','POST',{name:$('username').value,password:$('password').value});$('password').value='';$('loginError').textContent='';show()}catch(e){$('loginError').textContent=t(24)+' · '+e.message}};$('logout').onclick=async()=>{await api('logout','POST');user=null;show()};document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=b.dataset.page;branch='';$('search').value='';bg('main');render()});$('search').oninput=()=>{page='docs';branch='';bg('main');render()};
+function field(name,i,extra=''){return `<label>${t(i)}<br><input name="${name}" ${extra}></label>`}function formSubmit(id,fn){$(id).onsubmit=async e=>{e.preventDefault();try{await fn(new FormData(e.target));alert(t(25));render()}catch(e){alert(t(24)+' · '+e.message)}}}
+async function render(){if(!user)return;$('heading').textContent=t(pages[page]);$('preview').innerHTML='';let c=$('content');try{if(page==='manage'){c.innerHTML=`<form id="record" class="grid">${field('title',14,'required')}${field('code',15,'required placeholder="MODEL-01"')}<label>${t(16)}<br><select name="kind">${[['topic',26],['document',6],['catalog',7],['image',8],['aircraft',9],['component',10]].map(([v,i])=>`<option value="${v}">${t(i)}</option>`).join('')}</select></label>${field('platform',17)}${field('part',18)}<label>${t(19)} <input name="restricted" type="checkbox" value="1"></label><label>${t(21)}<br><input name="file" type="file" multiple></label><button>${t(20)}</button></form>`;formSubmit('record',async f=>{let files=f.getAll('file').filter(x=>x.size);if(files.length){for(let file of files){let g=new FormData();for(let [k,v] of f)if(k!=='file')g.append(k,v);g.append('file',file);await api('upload','POST',g)}}else{let o=Object.fromEntries(f);delete o.file;o.restricted=Number(o.restricted||0);await api('records','POST',o)}});return}
+if(page==='users'){
+
+    let rows = await api('users');
+
+    const translations = {
+        en:['Full name','Department','Edit','Active','Inactive','Cancel','Edit user','Filter users'],
+        tr:['Ad soyad','Departman','Duzenle','Aktif','Pasif','Iptal','Kullanici duzenle','Kullanici filtrele'],
+        de:['Vollstandiger Name','Abteilung','Bearbeiten','Aktiv','Inaktiv','Abbrechen','Benutzer bearbeiten','Benutzer filtern'],
+        fr:['Nom complet','Service','Modifier','Actif','Inactif','Annuler','Modifier utilisateur','Filtrer'],
+        az:['Ad soyad','Sobe','Redakte et','Aktiv','Passiv','Legv et','Istifadeci redaktesi','Filtr'],
+        hr:['Puno ime','Odjel','Uredi','Aktivan','Neaktivan','Odustani','Uredi korisnika','Filtriraj'],
+        pl:['Imie i nazwisko','Dzial','Edytuj','Aktywny','Nieaktywny','Anuluj','Edytuj uzytkownika','Filtruj'],
+        ru:['Full name','Department','Edit','Active','Inactive','Cancel','Edit user','Filter users']
+    };
+
+    const l = translations[$('language').value] || translations.en;
+
+    c.innerHTML = `
+        <input id="userfilter" placeholder="${l[7]}">
+
+        <div id="userlist"
+             style="max-height:350px;overflow:auto">
+        </div>
+
+        <div id="usereditor"></div>
+
+        <form id="newuser" class="grid">
+            ${field('name',1,'required placeholder="name.department"')}
+            ${field('password',2,'required type="password" minlength="8"')}
+
+            <label>${l[0]}
+                <input name="full_name">
+            </label>
+
+            <label>${l[1]}
+                <input name="department">
+            </label>
+
+            <label>${t(27)}
+                <select name="role">
+                    <option>01</option>
+                    <option>02</option>
+                    <option>03</option>
+                </select>
+            </label>
+
+            <button>${t(20)}</button>
+        </form>
+    `;
+
+    function drawUsers(){
+
+        const q = $('userfilter').value.toLowerCase();
+
+        const filtered = rows.filter(r =>
+            [r.name,r.full_name,r.department,r.role]
+            .some(v => String(v||'').toLowerCase().includes(q))
+        );
+
+        $('userlist').innerHTML = filtered.map(r => `
+            <article>
+                <strong>${esc(r.name)}</strong>
+                - ${esc(r.role)}
+                - ${r.active ? l[3] : l[4]}
+
+                <p>
+                    ${esc(r.full_name||'')}
+                    ${esc(r.department||'')}
+                </p>
+
+                <button data-edit-user="${esc(r.name)}">
+                    ${l[2]}
+                </button>
+            </article>
+        `).join('');
+
+        $('userlist')
+        .querySelectorAll('[data-edit-user]')
+        .forEach(b => {
+
+            b.onclick = () => {
+
+                const r = rows.find(
+                    x => x.name === b.dataset.editUser
+                );
+
+                $('usereditor').innerHTML = `
+                    <h3>${l[6]}</h3>
+
+                    <form id="edituser" class="grid">
+
+                        <label>${t(1)}
+                            <input name="new_name"
+                                   value="${esc(r.name)}"
+                                   required>
+                        </label>
+
+                        <label>${l[0]}
+                            <input name="full_name"
+                                   value="${esc(r.full_name||'')}">
+                        </label>
+
+                        <label>${l[1]}
+                            <input name="department"
+                                   value="${esc(r.department||'')}">
+                        </label>
+
+                        <button>${t(20)}</button>
+
+                        <button type="button" id="canceluser">
+                            ${l[5]}
+                        </button>
+
+                    </form>
+                `;
+
+                $('canceluser').onclick = () => {
+                    $('usereditor').innerHTML = '';
+                };
+
+                formSubmit('edituser', async f => {
+
+                    const data = Object.fromEntries(f);
+
+                    data.old_name = r.name;
+
+                    const result = await api(
+                        'users/edit','POST',data
+                    );
+
+                    if(user.name === r.name &&
+                       result.name !== r.name){
+
+                        await api('logout','POST');
+                        user = null;
+                        show();
+                    }
+                });
+            };
+        });
+    }
+
+    $('userfilter').oninput = drawUsers;
+
+    drawUsers();
+
+    formSubmit('newuser', async f => {
+
+        const data = Object.fromEntries(f);
+
+        data.name = data.name.trim().toLowerCase();
+
+        const existing = rows.find(
+            r => r.name.toLowerCase() === data.name
+        );
+
+        if(existing && !existing.active){
+
+            await api('users/activate','POST',{
+                ...data,
+                name:existing.name
+            });
+
+            if(data.full_name || data.department){
+
+                await api('users/edit','POST',{
+                    old_name:existing.name,
+                    new_name:data.name,
+                    full_name:data.full_name,
+                    department:data.department
+                });
+            }
+
+        }else{
+
+            await api('users','POST',data);
+        }
+    });
+
+    return;
+}
+let q=$('search').value,rows=await api('records?q='+encodeURIComponent(q));
+if(page!=='docs')rows=rows.filter(r=>r.kind===page);
+else if(!q){
+ const all=rows; const nodes=new Map();
+ for(const r of all){const parts=r.code.split('-');for(let i=1;i<parts.length;i++){const code=parts.slice(0,i).join('-');if(!nodes.has(code))nodes.set(code,{id:'virtual:'+code,code,title:'',kind:'topic',virtual:true});} }
+ for(const r of all)if(!r.filename)nodes.set(r.code,r);
+ rows=[...nodes.values(),...all.filter(r=>r.filename)].filter(r=>branch?(r.code===branch&&r.filename)||(r.code.startsWith(branch+'-')&&r.code.split('-').length===branch.split('-').length+1):r.code.split('-').length===1).sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
+}
+c.innerHTML=(branch?`<button id="back">‹ ${t(29)}</button><p>${esc(branch)}</p>`:'')+rows.map(r=>`<article><strong>${esc(r.code)}</strong> · ${esc(r.title)}<p><small>${esc(r.platform)} ${esc(r.part)} ${esc(r.filename)}</small></p><button data-open="${esc(r.id)}">${r.filename?t(23):'› '+t(23)}</button> ${user.role==='01'&&!r.virtual?`<button data-delete="${r.id}">${t(22)}</button>`:''}</article>`).join('');if($('back'))$('back').onclick=()=>{branch=branch.split('-').slice(0,-1).join('-');bg(branch?branch.split('-').length>2?'detail':'sub':'main');render()};c.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{let r=rows.find(x=>String(x.id)===b.dataset.open);if(r.filename){bg('detail');let url='/api/file/'+r.id;$('preview').innerHTML=/\.(png|jpe?g|webp)$/i.test(r.filename)?`<img src="${url}">`:/\.pdf$/i.test(r.filename)?`<iframe src="${url}"></iframe>`:`<a href="${url}" download>${esc(r.filename)}</a>`}else{branch=r.code;page='docs';$('search').value='';bg(branch.split('-').length>2?'detail':'sub');render()}});c.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(confirm(t(22)+'?')){await api('records/'+b.dataset.delete,'DELETE');render()}})}catch(e){c.textContent=t(24)+' · '+e.message}}
+labels();show();api('me').then(u=>{user=u;show()}).catch(()=>{});

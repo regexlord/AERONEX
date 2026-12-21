@@ -1,0 +1,159 @@
+
+import sqlite3
+import secrets
+
+from typing import Optional
+from fastapi import APIRouter, Request, HTTPException
+from pydantic import BaseModel
+
+from backend.database.db import db
+from backend.authentication.auth import (
+    auth, digest, save_user, Login, sessions
+)
+from backend.authentication.validation import (
+    validate_username, username_exists
+)
+
+router = APIRouter()
+
+
+class User(Login):
+    role: str
+    full_name: str = ""
+    department: str = ""
+
+
+class UserEdit(BaseModel):
+    old_name: str
+    new_name: str
+    full_name: Optional[str] = None
+    department: Optional[str] = None
+
+
+@router.get("/api/users")
+def users(req: Request):
+    auth(req, True)
+
+    with db() as c:
+        return [
+            dict(r) for r in c.execute(
+                "SELECT name, role, full_name, department, "
+                "digest != '!disabled' AS active "
+                "FROM users ORDER BY role, name"
+            )
+        ]
+
+
+@router.post("/api/users")
+def adduser(x: User, req: Request):
+    auth(req, True)
+
+    name = validate_username(x.name)
+
+    if x.role not in ("01", "02", "03"):
+        raise HTTPException(400, "Invalid role")
+
+    if len(x.password) < 8:
+        raise HTTPException(400, "Password too short")
+
+    try:
+        with db() as c:
+            c.execute("BEGIN IMMEDIATE")
+
+            if username_exists(c, name):
+                raise HTTPException(409, "Username already exists")
+
+            save_user(c, name, x.password, x.role)
+
+            c.execute(
+                "UPDATE users SET full_name=?, department=? "
+                "WHERE name=?",
+                (x.full_name.strip(), x.department.strip(), name)
+            )
+
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, "Username already exists")
+
+    return {}
+
+
+@router.post("/api/users/activate")
+def activate(x: User, req: Request):
+    auth(req, True)
+
+    if len(x.password) < 8 or x.role not in ("01", "02", "03"):
+        raise HTTPException(400)
+
+    salt = secrets.token_hex(16)
+
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+
+        result = c.execute(
+            "UPDATE users SET salt=?, digest=? "
+            "WHERE name=? AND role=? AND digest='!disabled'",
+            (salt, digest(x.password, salt), x.name, x.role)
+        )
+
+        if not result.rowcount:
+            raise HTTPException(409)
+
+    return {}
+
+
+@router.post("/api/users/edit")
+def edit_user(x: UserEdit, req: Request):
+    auth(req, True)
+
+    new_name = validate_username(x.new_name)
+
+    try:
+        with db() as c:
+            c.execute("BEGIN IMMEDIATE")
+
+            user = c.execute(
+                "SELECT name, full_name, department "
+                "FROM users WHERE name=?",
+                (x.old_name,)
+            ).fetchone()
+
+            if not user:
+                raise HTTPException(404, "User not found")
+
+            duplicate = c.execute(
+                "SELECT 1 FROM users "
+                "WHERE LOWER(name)=? AND name<>?",
+                (new_name, x.old_name)
+            ).fetchone()
+
+            if duplicate:
+                raise HTTPException(409, "Username already exists")
+
+            full_name = (
+                user["full_name"] if x.full_name is None
+                else x.full_name.strip()
+            )
+
+            department = (
+                user["department"] if x.department is None
+                else x.department.strip()
+            )
+
+            c.execute(
+                "UPDATE users SET name=?, full_name=?, "
+                "department=? WHERE name=?",
+                (new_name, full_name, department, x.old_name)
+            )
+
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, "Username already exists")
+
+    if new_name != x.old_name:
+        for token, username in list(sessions.items()):
+            if username == x.old_name:
+                sessions.pop(token, None)
+
+    return {
+        "success": True,
+        "name": new_name
+    }

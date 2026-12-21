@@ -1,0 +1,238 @@
+.ax-management {
+    --ax-bg: #101b2c;
+    --ax-panel: #172438;
+    --ax-border: #2b3c53;
+    --ax-text: #e5edf8;
+    --ax-muted: #9aacc2;
+    --ax-blue: #3278dc;
+
+    color: var(--ax-text);
+    background: var(--ax-bg);
+    border: 1px solid var(--ax-border);
+    border-radius: 12px;
+    padding: 24px;
+    font: 14px "Segoe UI", Arial, sans-serif;
+    min-width: 0;
+}
+
+.ax-management *,
+.ax-management *::before,
+.ax-management *::after {
+    box-sizing: border-box;
+}
+
+.ax-management h2,
+.ax-management h3 {
+    color: var(--ax-text);
+    margin: 0 0 8px;
+    font-weight: 600;
+}
+
+.ax-management p {
+    color: var(--ax-muted);
+    margin: 4px 0 12px;
+}
+
+.ax-management-header,
+.ax-management-toolbar,
+.ax-management-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.ax-management-header {
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.ax-management-toolbar {
+    margin: 18px 0;
+}
+
+.ax-management-stats {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.ax-management-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--ax-panel);
+    border: 1px solid var(--ax-border);
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.ax-management-stat small {
+    color: var(--ax-muted);
+}
+
+.ax-management-stat strong {
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.ax-management input,
+.ax-management select {
+    min-width: 0;
+    color: var(--ax-text);
+    background: #101a29;
+    border: 1px solid var(--ax-border);
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+
+.ax-management input:focus,
+.ax-management select:focus,
+.ax-management button:focus-visible {
+    outline: 2px solid #6ba6ff;
+    outline-offset: 2px;
+}
+
+.ax-management-button,
+.ax-management-secondary {
+    padding: 9px 14px;
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+}
+
+.ax-management-button {
+    background: var(--ax-blue);
+    border: 1px solid var(--ax-blue);
+}
+
+.ax-management-secondary {
+    background: #22344c;
+    border: 1px solid #38516d;
+}
+
+.ax-management button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.ax-management-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--ax-border);
+    border-radius: 8px;
+}
+
+.ax-management table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    background: var(--ax-panel);
+    font-size: 13px;
+}
+
+.ax-management th,
+.ax-management td {
+    padding: 13px 12px;
+    border-bottom: 1px solid var(--ax-border);
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.ax-management th {
+    color: var(--ax-muted);
+    background: #142033;
+    font-weight: 600;
+}
+
+.ax-management-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #303a49;
+    color: #c2cbd8;
+}
+
+.ax-management-status[data-active="true"] {
+    background: #173e35;
+    color: #7dd6b1;
+}
+
+.ax-management-editor,
+.ax-management-permissions {
+    margin: 16px 0;
+    padding: 18px;
+    background: var(--ax-panel);
+    border: 1px solid var(--ax-border);
+    border-radius: 8px;
+}
+
+.ax-management-form {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.ax-management-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--ax-muted);
+}
+
+.ax-management-form > .ax-management-actions {
+    grid-column: 1 / -1;
+}
+
+.ax-management-permission-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--ax-border);
+}
+
+.ax-management-permission-row strong {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.ax-management-notice:not(:empty) {
+    margin: 12px 0;
+    padding: 10px 12px;
+    border-left: 3px solid #49ad91;
+    background: #172c30;
+}
+
+.ax-management-notice[data-state="error"] {
+    border-left-color: #e87878;
+    background: #39252d;
+}
+
+.ax-management[aria-busy="true"] {
+    cursor: progress;
+}
+
+.ax-management [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 850px) {
+    .ax-management-stats {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .ax-management {
+        padding: 12px;
+    }
+
+    .ax-management-form {
+        grid-template-columns: 1fr;
+    }
+}

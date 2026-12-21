@@ -1,0 +1,28 @@
+[run]
+branch = True
+source =
+    .
+omit =
+    */tests/*
+    */.venv/*
+    */venv/*
+    */.vs/*
+    */backups/*
+    */build/*
+    */dist/*
+    */site-packages/*
+
+[report]
+include =
+    backend/*
+    main.py
+    desktop.py
+show_missing = True
+skip_empty = True
+precision = 2
+
+[html]
+directory = coverage_html
+
+[json]
+output = coverage.json

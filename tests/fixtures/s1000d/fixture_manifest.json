@@ -1,0 +1,13 @@
+{
+  "fixture": "official_bike_dm.xml",
+  "source_package": "S1000D Issue 5.0.zip",
+  "source_archive": "S1000D Issue 5.0/S1000D Issue 5.0 Bike Sample Data Set.zip",
+  "original_filename": "DMC-BRAKE-AAA-D00-00-00-00AA-00WA-D_003-00_EN-US.XML",
+  "standard_issue": "5.0",
+  "schema": "appliccrossreftable.xsd",
+  "dmc": "DMC-BRAKE-AAA-D00-00-00-00AA-00WA-D",
+  "size": 6643,
+  "sha256": "0a4d68227d96c272a5f828e2c41dce04b0cc3f6178505e2183169cc7da8533ac",
+  "purpose": "Local regression testing",
+  "redistribution_license_review": "pending"
+}

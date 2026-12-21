@@ -1,0 +1,1 @@
+Local photographs (not included): login.jpg = KIZILELMA, main.jpg = TB2, sub.jpg = AKINCI, detail.jpg = KAAN. PNG/WebP also accepted. Use images you have permission to use. No network access required at runtime. Existing uploaded backgrounds remain fallback.
