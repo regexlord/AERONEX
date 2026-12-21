@@ -319,4 +319,3 @@ def change_revision_status(
 
 
         return result
-

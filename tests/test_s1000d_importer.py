@@ -164,4 +164,3 @@ def test_importer_icn_metadata():
     )
 
     assert result["file_size"] == len(data)
-

@@ -265,4 +265,3 @@ def grant_http_permission_by_username(
         resource_check=require_permission_context,
         operation=operation,
     )
-

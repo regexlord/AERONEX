@@ -650,4 +650,3 @@ def session_identity_snapshot():
         key: (record.user_id, record.created_at)
         for key, record in session_manager.snapshot().items()
     }
-

@@ -249,4 +249,3 @@ def validate_revision(connection, revision_id, actor):
             "validated_at": timestamp,
             **result
         }
-

@@ -343,7 +343,7 @@ def _load_verified_subject_rules(
             permission_id = row[0]
             rule, target_identity = prepared_rule
 
-            target_state = "ACTIVE" 
+            target_state = "ACTIVE"
 
             if rule.scope is PermissionScope.BRANCH:
                 if row[5] is None:

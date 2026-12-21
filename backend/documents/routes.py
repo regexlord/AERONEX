@@ -673,4 +673,3 @@ def unified_v5_record_list(connection, user_id, query):
         result,
         key=lambda row: (row["code"], row["id"]),
     )
-

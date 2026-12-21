@@ -442,4 +442,3 @@ def test_operations_policy_contract(method, path, access):
     assert not role_is_eligible(policy, "02")
     assert not role_is_eligible(policy, "03")
     assert not role_is_eligible(policy, None)
-

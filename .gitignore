@@ -1,39 +1,231 @@
-# Local runtime and personal data
+﻿# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+.venv*/
+venv/
+env/
+
+# Secrets and local configuration
 .env
 .env.*
-*.db
-*.db-*
-*.sqlite
-*.sqlite3
+!.env.example
 *.pem
 *.key
-*.pfx
-*.p12
+secrets/
+credentials/
+
+# Local databases and user data
+*.db
+*.sqlite
+*.sqlite3
+data/
+userdata/
+user_data/
+
+# Build outputs
+build/
+dist/
+*.spec
+*.egg-info/
+installer_output/
+
+# Release candidates and installers
+AERONEX_RELEASE_CANDIDATES/
+AERONEX_*.exe
+*.msi
+
+# Logs and temporary files
 *.log
-*.bak
-*.backup
-*.zip
-*.7z
-*.exe
-*.dll
-# Virtual environments, caches and build output
+*.tmp
+Temp/
+temp/
+
+# Local audit outputs
+AERONEX_LOCAL_RELEASE_AUDIT_*.json
+AERONEX_LOCAL_RELEASE_AUDIT_*.txt
+
+# Third-party assets pending redistribution review
+backend/s1000d/schemas/
+
+# AERONEX generated evidence and development logs
+/AERONEX_*.txt
+/AERONEX_*_RUNNER.txt
+/AERONEX_*_BUILDER.txt
+/AERONEX_*_REPAIR.txt
+/AERONEX_*_DIAGNOSTIC.txt
+/AERONEX_*_VERIFICATION.json
+/AERONEX_*_REPORT*.json
+/AERONEX_*_REPORT*.xml
+/AERONEX_*_REPORT*.txt
+/AERONEX_*_BACKUP*/
+ /AERONEX_*_CANDIDATE*/
+
+# Release candidates and generated installers
+/AERONEX_RELEASE_CANDIDATES/
+/dist/
+/build/
+/release/
+
+# Python environments and caches
 .venv/
-.venv_next/
+.venv_*/
 venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
-build/
-dist/
-AERONEX_RELEASE_CANDIDATES/
-AERONEX_Private_Backups/
-AERONEX_*_VERIFICATION_*.json
-AERONEX_*_Output.txt
-# Pending third-party redistribution review
-/backend/s1000d/schemas/
-/assets/
-/AERONEX.KIZILELMA.TOP.ico
+.pytest_xsd_temp/
 
+# IDE and operating-system files
+.vs/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local databases and runtime data
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+/data/
+/runtime_data/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+
+# AERONEX generated test evidence
+/AERONEX_*.txt
+/AERONEX_*.json
+/AERONEX_*.xml
+/AERONEX_*.csv
+/AERONEX_*.png
+/AERONEX_*_RUNNER.*
+/AERONEX_*_BUILDER.*
+/AERONEX_*_REPAIR.*
+/AERONEX_*_DIAGNOSTIC.*
+/AERONEX_*_BACKUP*/
+/AERONEX_*_CANDIDATE*/
+
+# Local shortcuts and generated packages
+*.lnk
+/AERONEX_RELEASE_CANDIDATES/
+/dist/
+/build/
+/release/
+
+# Temporary test and development folders
+.pytest_xsd_temp/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.vs/
+.idea/
+__pycache__/
+*.py[cod]
+
+# Python virtual environments
+.venv/
+.venv_*/
+venv/
+
+# Local databases and runtime data
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+/data/
+/runtime_data/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# AERONEX PUBLIC REPOSITORY EXCLUSIONS
+# Historical development and release scripts
+/AERONEX_11.6.13_*.py
+/AERONEX_15_16*.py
+/AERONEX_15_16*.ps1
+/AERONEX_17_*.ps1
+/AERONEX_17_*.zip
+/AERONEX_18*.ps1
+/AERONEX_18D_TEST_*/
+/AERONEX_G*.ps1
+/AERONEX_G*.ps1.*
+/AERONEX_G7A_LICENSE_REVIEW_*/
+/AERONEX_TEST_KLASORU_*/
+
+# Local data, backups and generated reports
+/backups/
+/storage/
+/coverage_html/
+/xsd_errors.txt
+/revision_context.txt
+/AUDITTEST-01.pdf
+/main_*.py.bak
+/Ekran görüntüsü*.png
+
+# Images pending redistribution-rights verification
+/assets/*.jpg
+/assets/*.jpeg
+/assets/*.png
+/assets/*.webp
+
+
+/ Generated coverage output
+/coverage.json
+
+# Superseded icon drafts
+/AERONEX.new.ico
+/AERONEX.old.ico
+
+# AERONEX release safety exclusions
+/backend/s1000d/schemas/
+/assets/*.jpg
+/assets/*.jpeg
+/assets/*.png
+/assets/*.webp
+/backups/
+/storage/
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Release publication exclusions
+*.bak
+/AERONEX.KIZILELMA*.ico
 /tests/fixtures/s1000d/official_bike_dm.xml

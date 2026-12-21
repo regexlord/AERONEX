@@ -352,4 +352,3 @@ def _rbac_verified_test_admin(connection):
     assert row["user_id"]
 
     return dict(row)
-

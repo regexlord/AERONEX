@@ -315,4 +315,3 @@ def test_xsd_with_safe_icn(registry):
     )
 
     assert result["valid"] is True
-
